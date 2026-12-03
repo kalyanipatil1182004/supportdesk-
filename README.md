@@ -1,57 +1,183 @@
 # SupportDesk
 
-A TypeScript CLI project to generate ticket IDs and convert support ticket CSV data into JSON.
+SupportDesk is a full-stack ticket management application built with TypeScript, React, Node.js, Express, PostgreSQL, and Docker.
+
+It provides role-based dashboards for Customers, Agents, and Admins to manage support tickets.
 
 ## Features
 
-- Ticket ID generation
-- CSV-to-JSON conversion
-- CSV input validation
-- Error handling
-- Automated Jest tests
+- Customer, Agent, and Admin role-based access
+- Support ticket creation and management
+- Ticket status and priority management
+- Comments and ticket updates
+- AI-powered ticket assistance
+- Input validation and error handling
+- Automated API testing
+- Docker containerization
+- GitHub Actions CI workflow
 
-## Setup
+## Technology Stack
 
-Install dependencies:
+- Frontend: React, TypeScript, Vite
+- Backend: Node.js, Express, TypeScript
+- Database: PostgreSQL
+- ORM: Prisma
+- Containerization: Docker, Docker Compose
+- Web Server: Nginx
+- CI/CD: GitHub Actions
+
+## Project Setup
+
+### Prerequisites
+
+Install the following tools:
+
+- Node.js 24
+- npm
+- Docker Desktop
+- Git
+
+### Install Dependencies
 
 ```bash
 npm install
+npm install --prefix apps/web
 ```
 
-## CLI Usage
+### Environment Configuration
 
-### Generate a Ticket ID
+Create a local `.env` file in the project root.
 
-```bash
-npm run cli -- ticket 1
+Configure the following variables:
+
+```env
+POSTGRES_USER=supportdesk_user
+POSTGRES_PASSWORD=your_local_password
+POSTGRES_DB=supportdesk
+DATABASE_URL=postgresql://supportdesk_user:your_local_password@localhost:5432/supportdesk
+JWT_SECRET=your_secret_at_least_32_characters
+JWT_EXPIRES_IN=24h
+PORT=3000
+GEMINI_API_KEY=
 ```
 
-Example output format: `TKT-YYYYMMDD-001`
+The frontend uses `VITE_API_BASE_URL` to configure the API endpoint.
 
-### Convert CSV to JSON
+Never commit `.env` files or real credentials to GitHub.
 
-```bash
-npm run cli -- csv data/tickets.csv
-```
+## Docker Containerization
 
-### Required CSV Headers
+SupportDesk uses Docker Compose to run three services:
+
+1. **PostgreSQL:** Database service.
+2. **API:** Backend Node.js application.
+3. **Web:** React frontend served through Nginx.
+
+### Docker Architecture
 
 ```text
-id,title,status,priority
+             Browser
+                |
+                v
+        Web Container
+          Nginx :80
+                |
+                v
+         API Container
+             :3000
+                |
+                v
+       PostgreSQL Container
+             :5432
 ```
 
-All required columns and values must be present. Duplicate or empty headers, malformed rows, missing required values, and empty input produce errors.
+### Build Docker Images
 
-For a missing file, the CLI displays:
+From the project root:
 
-```text
-Error: CSV file not found.
+```bash
+docker compose build
 ```
+
+Build only the frontend:
+
+```bash
+docker compose build web
+```
+
+### Start Containers
+
+```bash
+docker compose up -d
+```
+
+### Check Container Status
+
+```bash
+docker compose ps
+```
+
+The API and database containers include health checks.
+
+### Access the Application
+
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:5173 |
+| Backend API | http://localhost:3000 |
+| API Health Check | http://localhost:3000/health |
+| PostgreSQL | localhost:5432 |
+
+### View Container Logs
+
+```bash
+docker compose logs
+```
+
+For a specific service:
+
+```bash
+docker compose logs api
+docker compose logs web
+docker compose logs db
+```
+
+### Stop Containers
+
+```bash
+docker compose down
+```
+
+The PostgreSQL named volume is retained when containers are stopped this way.
+
+**Important:** Do not use `docker compose down -v` unless you intentionally want to delete the database volume and its stored data.
+
+### Database Persistence
+
+PostgreSQL uses a named Docker volume called `postgres_data`.
+
+This allows database records to remain available after containers are restarted or recreated, as long as the volume is retained.
+
+### Docker Security
+
+- Environment variables are supplied at runtime.
+- Real credentials are not stored in Dockerfiles.
+- `.dockerignore` excludes unnecessary files from Docker build contexts.
+- `.gitignore` protects local environment and Docker-related files.
+- The API runtime container uses a non-root user.
 
 ## Build
 
+Build the root project:
+
 ```bash
 npm run build
+```
+
+Build the frontend:
+
+```bash
+npm --prefix apps/web run build
 ```
 
 ## Run Tests
@@ -60,14 +186,36 @@ npm run build
 npm test
 ```
 
+## GitHub Actions CI
+
+The GitHub Actions workflow is located at:
+
+`.github/workflows/ci.yml`
+
+It automatically verifies:
+
+- Dependency installation
+- Prisma Client generation
+- Backend build and type-check
+- Frontend build and type-check
+- API Docker image build
+- Web Docker image build
+
+Docker images are built for verification only and are not pushed to Docker Hub by this workflow.
+
 ## Project Structure
 
-- `src/` — TypeScript source files
-- `tests/` — Jest tests
-- `data/` — Sample CSV data
-- `docs/` — Prompt journal and documentation
-- `dist/` — Compiled output
+- `apps/api/` — Backend API
+- `apps/web/` — React frontend
+- `prisma/` — Prisma database schema
+- `docs/` — Project documentation
+- `.github/workflows/` — GitHub Actions workflow
+- `Dockerfile` — Backend Dockerfile
+- `docker-compose.yml` — Multi-container configuration
+- `.dockerignore` — Backend Docker build exclusions
+- `apps/web/Dockerfile` — Frontend Dockerfile
+- `apps/web/.dockerignore` — Frontend Docker build exclusions
 
 ## Purpose
 
-This project demonstrates TypeScript CLI development, CSV validation, debugging, automated testing, and Git/GitHub workflows.
+This project demonstrates full-stack application development, role-based ticket management, AI integration, API testing, Docker containerization, database persistence, and GitHub Actions CI automation.
