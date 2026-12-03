@@ -1,57 +1,183 @@
 # SupportDesk
 
-A TypeScript CLI project to generate ticket IDs and convert support ticket CSV data into JSON.
+SupportDesk is a full-stack ticket management application built with TypeScript, React, Node.js, Express, PostgreSQL, and Docker.
+
+It provides role-based dashboards for Customers, Agents, and Admins to manage support tickets.
 
 ## Features
 
-- Ticket ID generation
-- CSV-to-JSON conversion
-- CSV input validation
-- Error handling
-- Automated Jest tests
+- Customer, Agent, and Admin role-based access
+- Support ticket creation and management
+- Ticket status and priority management
+- Comments and ticket updates
+- AI-powered ticket assistance
+- Input validation and error handling
+- Automated API testing
+- Docker containerization
+- GitHub Actions CI workflow
 
-## Setup
+## Technology Stack
 
-Install dependencies:
+- Frontend: React, TypeScript, Vite
+- Backend: Node.js, Express, TypeScript
+- Database: PostgreSQL
+- ORM: Prisma
+- Containerization: Docker, Docker Compose
+- Web Server: Nginx
+- CI/CD: GitHub Actions
+
+## Project Setup
+
+### Prerequisites
+
+Install the following tools:
+
+- Node.js 24
+- npm
+- Docker Desktop
+- Git
+
+### Install Dependencies
 
 ```bash
 npm install
+npm install --prefix apps/web
 ```
 
-## CLI Usage
+### Environment Configuration
 
-### Generate a Ticket ID
+Create a local `.env` file in the project root.
 
-```bash
-npm run cli -- ticket 1
+Configure the following variables:
+
+```env
+POSTGRES_USER=supportdesk_user
+POSTGRES_PASSWORD=your_local_password
+POSTGRES_DB=supportdesk
+DATABASE_URL=postgresql://supportdesk_user:your_local_password@localhost:5432/supportdesk
+JWT_SECRET=your_secret_at_least_32_characters
+JWT_EXPIRES_IN=24h
+PORT=3000
+GEMINI_API_KEY=
 ```
 
-Example output format: `TKT-YYYYMMDD-001`
+The frontend uses `VITE_API_BASE_URL` to configure the API endpoint.
 
-### Convert CSV to JSON
+Never commit `.env` files or real credentials to GitHub.
 
-```bash
-npm run cli -- csv data/tickets.csv
-```
+## Docker Containerization
 
-### Required CSV Headers
+SupportDesk uses Docker Compose to run three services:
+
+1. **PostgreSQL:** Database service.
+2. **API:** Backend Node.js application.
+3. **Web:** React frontend served through Nginx.
+
+### Docker Architecture
 
 ```text
-id,title,status,priority
+             Browser
+                |
+                v
+        Web Container
+          Nginx :80
+                |
+                v
+         API Container
+             :3000
+                |
+                v
+       PostgreSQL Container
+             :5432
 ```
 
-All required columns and values must be present. Duplicate or empty headers, malformed rows, missing required values, and empty input produce errors.
+### Build Docker Images
 
-For a missing file, the CLI displays:
+From the project root:
 
-```text
-Error: CSV file not found.
+```bash
+docker compose build
 ```
+
+Build only the frontend:
+
+```bash
+docker compose build web
+```
+
+### Start Containers
+
+```bash
+docker compose up -d
+```
+
+### Check Container Status
+
+```bash
+docker compose ps
+```
+
+The API and database containers include health checks.
+
+### Access the Application
+
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:5173 |
+| Backend API | http://localhost:3000 |
+| API Health Check | http://localhost:3000/health |
+| PostgreSQL | localhost:5432 |
+
+### View Container Logs
+
+```bash
+docker compose logs
+```
+
+For a specific service:
+
+```bash
+docker compose logs api
+docker compose logs web
+docker compose logs db
+```
+
+### Stop Containers
+
+```bash
+docker compose down
+```
+
+The PostgreSQL named volume is retained when containers are stopped this way.
+
+**Important:** Do not use `docker compose down -v` unless you intentionally want to delete the database volume and its stored data.
+
+### Database Persistence
+
+PostgreSQL uses a named Docker volume called `postgres_data`.
+
+This allows database records to remain available after containers are restarted or recreated, as long as the volume is retained.
+
+### Docker Security
+
+- Environment variables are supplied at runtime.
+- Real credentials are not stored in Dockerfiles.
+- `.dockerignore` excludes unnecessary files from Docker build contexts.
+- `.gitignore` protects local environment and Docker-related files.
+- The API runtime container uses a non-root user.
 
 ## Build
 
+Build the root project:
+
 ```bash
 npm run build
+```
+
+Build the frontend:
+
+```bash
+npm --prefix apps/web run build
 ```
 
 ## Run Tests
@@ -60,86 +186,36 @@ npm run build
 npm test
 ```
 
-## Create an Isolated Test-Database Agent
+## GitHub Actions CI
 
-The Agent account setup uses only `TEST_DATABASE_URL` from `.env.test.local`.
-The URL must point to a database whose name ends with `_test` and must not
-match `DATABASE_URL`. Set `SUPPORTDESK_AGENT_EMAIL` and
-`SUPPORTDESK_AGENT_PASSWORD` in the same local, untracked env file before
-running:
+The GitHub Actions workflow is located at:
 
-```bash
-npm run create:test-agent
-```
+`.github/workflows/ci.yml`
 
-Use a unique test email and a password between 8 and 72 UTF-8 bytes. The
-password is hashed and never logged. If the email already belongs to an Agent,
-the command makes no changes; if it belongs to another role, setup stops
-without changing the account. Never use production database URLs or commit
-`.env.test.local`.
+It automatically verifies:
 
-## Create a Development Agent
+- Dependency installation
+- Prisma Client generation
+- Backend build and type-check
+- Frontend build and type-check
+- API Docker image build
+- Web Docker image build
 
-The development Agent setup uses `DATABASE_URL` loaded from the local `.env`.
-It is restricted to the confirmed local development database `mydb`; it
-requires `NODE_ENV=development`,
-`SUPPORTDESK_ALLOW_DEV_AGENT_SETUP=true`, and
-`SUPPORTDESK_DEV_DATABASE_NAME=mydb`. Also provide
-`SUPPORTDESK_DEV_AGENT_EMAIL` and `SUPPORTDESK_DEV_AGENT_PASSWORD` through
-local, untracked environment configuration. The script refuses remote, test,
-production, or mismatched database targets and does not change an existing
-account or role.
-
-```bash
-npm run create:dev-agent
-```
-
-Use an Agent-specific email and a password between 8 and 72 UTF-8 bytes. The
-password is hashed with bcrypt and is never logged. If the account already
-exists as an Agent, the command is a no-op; if the email belongs to another
-role, setup stops. Never point `DATABASE_URL` at production or commit local
-environment files.
-
-## Create Development Dashboard Test Accounts
-
-To test all three role dashboards, use the separate development-only test
-accounts below. Existing users are never overwritten; if any of these emails
-already exist, the setup refuses the entire operation without creating any
-accounts.
-
-| Role | Email |
-|---|---|
-| Customer | `supportdesk.dev.customer.test2026@example.com` |
-| Agent | `supportdesk.dev.agent.test2026@example.com` |
-| Admin | `supportdesk.dev.admin.test2026@example.com` |
-
-Set `NODE_ENV=development`, `SUPPORTDESK_ALLOW_DEV_TEST_ACCOUNT_SETUP=true`,
-and `SUPPORTDESK_DEV_DATABASE_NAME=mydb`. Supply these passwords locally:
-`SUPPORTDESK_DEV_CUSTOMER_PASSWORD`, `SUPPORTDESK_DEV_AGENT_PASSWORD`, and
-`SUPPORTDESK_DEV_ADMIN_PASSWORD`. Passwords must each be 8–72 UTF-8 bytes.
-Do not put password values in source control or command history.
-
-The script requires a loopback PostgreSQL host, verifies that the configured
-and connected database names are exactly `mydb`, rejects test/production
-targets, and checks that the target differs from `TEST_DATABASE_URL`. It
-hashes passwords with bcrypt and creates all three accounts in one database
-transaction.
-
-```bash
-npm run create:dev-test-accounts
-```
-
-Do not run this command against production. The command is not part of build
-or test scripts.
+Docker images are built for verification only and are not pushed to Docker Hub by this workflow.
 
 ## Project Structure
 
-- `src/` — TypeScript source files
-- `tests/` — Jest tests
-- `data/` — Sample CSV data
-- `docs/` — Prompt journal and documentation
-- `dist/` — Compiled output
+- `apps/api/` — Backend API
+- `apps/web/` — React frontend
+- `prisma/` — Prisma database schema
+- `docs/` — Project documentation
+- `.github/workflows/` — GitHub Actions workflow
+- `Dockerfile` — Backend Dockerfile
+- `docker-compose.yml` — Multi-container configuration
+- `.dockerignore` — Backend Docker build exclusions
+- `apps/web/Dockerfile` — Frontend Dockerfile
+- `apps/web/.dockerignore` — Frontend Docker build exclusions
 
 ## Purpose
 
-This project demonstrates TypeScript CLI development, CSV validation, debugging, automated testing, and Git/GitHub workflows.
+This project demonstrates full-stack application development, role-based ticket management, AI integration, API testing, Docker containerization, database persistence, and GitHub Actions CI automation.
