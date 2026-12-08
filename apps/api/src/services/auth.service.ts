@@ -45,9 +45,17 @@ export const authService = {
   async login(data: LoginInput) {
     const user = await usersRepository.findByEmail(data.email);
 
-    if (!user || !(await bcrypt.compare(data.password, user.passwordHash))) {
-      return { success: false as const };
-    }
+console.log("[LOGIN DEBUG] User found:", Boolean(user));
+
+const passwordMatches = user
+  ? await bcrypt.compare(data.password, user.passwordHash)
+  : false;
+
+console.log("[LOGIN DEBUG] Password matches:", passwordMatches);
+
+if (!user || !passwordMatches) {
+  return { success: false as const };
+}
 
     const token = jwt.sign(
       { sub: String(user.id) },
