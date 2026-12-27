@@ -32,8 +32,12 @@ services:
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-24h}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       CORS_ORIGIN: http://localhost:5173
+      N8N_WEBHOOK_URL: http://n8n:5678/webhook/supportdesk-ticket
     ports:
       - "3000:3000"
+    networks:
+      - default
+      - supportdesk-n8n
     depends_on:
       db:
         condition: service_healthy
@@ -64,3 +68,8 @@ services:
 
 volumes:
   postgres_data:
+
+networks:
+  default:
+  supportdesk-n8n:
+    external: true
