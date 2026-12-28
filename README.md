@@ -190,7 +190,7 @@ Internal Docker webhook endpoint used by the API:
 | P3 Priority | Standard routing | Passed |
 | P4 Priority | Standard routing | Passed |
 | Missing Ticket ID | Invalid ticket handling | Passed |
-| API Failure | Failure handler execution | Pending verification |
+| API Failure | Failure handler execution | Passed |
 ### Workflow Exports
 - `basic-workflow.json`
 - Ticket Notification Workflow JSON export
