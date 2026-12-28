@@ -31,12 +31,42 @@ export const ticketsService = {
     return ticket;
   },
 
-  create(data: CreateTicketInput, userId: number) {
-    return ticketsRepository.create({
-      ...data,
-      creatorId: userId,
-    });
-  },
+  async create(data: CreateTicketInput, userId: number) {
+  const ticket = await ticketsRepository.create({
+    ...data,
+    creatorId: userId,
+  });
+
+  const webhookUrl = process.env.N8N_WEBHOOK_URL;
+
+  if (webhookUrl) {
+    try {
+      const response = await fetch(webhookUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ticketId: ticket.id,
+          title: ticket.title,
+          priority: ticket.priority,
+          status: ticket.status,
+        }),
+        signal: AbortSignal.timeout(5000),
+      });
+
+      if (!response.ok) {
+        console.error(
+          `[n8n] Webhook failed with status ${response.status}`
+        );
+      }
+    } catch (error) {
+      console.error("[n8n] Webhook request failed:", error);
+    }
+  }
+
+  return ticket;
+},
 
   async update(
     id: number,

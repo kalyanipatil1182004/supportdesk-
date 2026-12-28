@@ -1,0 +1,202 @@
+{
+  "name": "SupportDesk Basic Workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "58483800-b436-44bf-ad01-273e0cea15b3",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "354f2a59-8d74-4e17-9080-dd57db1529bc",
+              "name": "ticketId",
+              "value": "101",
+              "type": "string"
+            },
+            {
+              "id": "4a471efd-e16b-47ae-bd2f-1275cbc3ae3f",
+              "name": "tittle",
+              "value": "Basic Workflow Test.",
+              "type": "string"
+            },
+            {
+              "id": "d3a516e3-2d8c-4a55-91b4-21e0ed158f62",
+              "name": "priority",
+              "value": "p3",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "c92f8746-9e1e-49ea-93f5-1304c0802ab1",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "64e7545e-61a3-4bbd-980e-35ed89ab09ba",
+              "leftValue": "={{ String($json.priority).trim() }}",
+              "rightValue": "p1",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "7926c5f5-1931-45ec-b018-12e3fe1fb253",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bec55d69-ee61-480d-9576-7b4b85728fe8",
+              "name": "message",
+              "value": "Urgent Ticket — Immediate Attention",
+              "type": "string"
+            },
+            {
+              "id": "580412f4-deaa-4b9a-aea1-d633b57d46a4",
+              "name": "category",
+              "value": "P1",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "8e13718c-e5aa-4e75-91d0-f99537db7133",
+      "name": "Urgent Output"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a4a82575-5671-4d77-a3e5-ffe53105d338",
+              "name": "message",
+              "value": "Standard Priority Ticket",
+              "type": "string"
+            },
+            {
+              "id": "cb223a9e-0a48-4d41-85b1-d788073855b5",
+              "name": "category",
+              "value": "P2-P4",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        96
+      ],
+      "id": "8b3fbc9d-8d2c-4ead-a1d6-2fd967ac4af8",
+      "name": "Standard Output"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Urgent Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Standard Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1fb509da-4faf-4319-9aa3-d81588cd3dc2",
+  "meta": {
+    "instanceId": "127940fbcbcc751f5cc7bfd8443e4ca4a0bbf28cdf5846811e903899cd8275e0"
+  },
+  "nodeGroups": [],
+  "id": "wZh2f2iLMxpddT1y",
+  "tags": []
+}
