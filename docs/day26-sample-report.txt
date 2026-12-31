@@ -1,0 +1,16 @@
+DAILY SUPPORTDESK DIGEST
+Date: 30/12/2026
+
+Total Tickets: 0
+Open Tickets: 0
+Resolved Tickets: 0
+
+Priority Summary:
+P1: 0
+P2: 0
+P3: 0
+P4: 0
+
+Status: No tickets found
+
+This email was sent automatically with n8n.
