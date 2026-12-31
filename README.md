@@ -1,4 +1,4 @@
-# SupportDesk
+﻿# SupportDesk
 SupportDesk is a full-stack ticket management application built with TypeScript, React, Node.js, Express, PostgreSQL, and Docker.
 It provides role-based dashboards for Customers, Agents, and Admins to manage support tickets.
 ## Features
@@ -142,19 +142,19 @@ It automatically verifies:
 - Web Docker image build
 Docker images are built for verification only and are not pushed to Docker Hub by this workflow.
 ## Project Structure
-- `apps/api/` — Backend API
-- `apps/web/` — React frontend
-- `prisma/` — Prisma database schema
-- `docs/` — Project documentation
-- `.github/workflows/` — GitHub Actions workflow
-- `Dockerfile` — Backend Dockerfile
-- `docker-compose.yml` — Multi-container configuration
-- `.dockerignore` — Backend Docker build exclusions
-- `apps/web/Dockerfile` — Frontend Dockerfile
-- `apps/web/.dockerignore` — Frontend Docker build exclusions
+- `apps/api/` â€” Backend API
+- `apps/web/` â€” React frontend
+- `prisma/` â€” Prisma database schema
+- `docs/` â€” Project documentation
+- `.github/workflows/` â€” GitHub Actions workflow
+- `Dockerfile` â€” Backend Dockerfile
+- `docker-compose.yml` â€” Multi-container configuration
+- `.dockerignore` â€” Backend Docker build exclusions
+- `apps/web/Dockerfile` â€” Frontend Dockerfile
+- `apps/web/.dockerignore` â€” Frontend Docker build exclusions
 ## Purpose
 This project demonstrates full-stack application development, role-based ticket management, AI integration, API testing, Docker containerization, database persistence, and GitHub Actions CI automation.
-## Day 25 – n8n Workflow Automation
+## Day 25 â€“ n8n Workflow Automation
 ### Overview
 This section demonstrates workflow automation using self-hosted n8n Community Edition integrated with the SupportDesk application.
 ### n8n Setup
@@ -200,3 +200,19 @@ Internal Docker webhook endpoint used by the API:
 - API failure handling is configured, but its actual execution must be verified.
 - Credentials and secrets must not be committed to GitHub.
 - n8n runs locally using the Community Edition.
+
+## Day 26 â€” Daily Digest Automation
+
+- Built an automated daily SupportDesk digest using self-hosted n8n.
+- Integrated SupportDesk REST API for ticket data.
+- Generated ticket KPIs and oldest open ticket details.
+- Integrated Gmail for daily digest email delivery.
+- Integrated Google Sheets for report storage.
+- Configured daily execution at 09:00 AM IST.
+- Tested pagination, API failure and repeated execution.
+- Exported workflow: `automation/n8n/02-daily-digest.json`
+
+Detailed documentation:
+- [Daily Digest Documentation](docs/day26-daily-digest.md)
+- [Day 26 EOD Report](docs/day26-eod.md)
+- [Sample Report](docs/day26-sample-report.txt)
